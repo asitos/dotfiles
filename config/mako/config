@@ -12,10 +12,10 @@ icons=1
 max-icon-size=48
 
 # Matugen Theme Colors
-background-color=#140c0ce6
-text-color=#f0dedd
-border-color=#ffb3b1
-progress-color=over #322827
+background-color=#18111ae6
+text-color=#f8e9f7
+border-color=#ecb1ff
+progress-color=over #342b36
 
 # Behavior
 default-timeout=3000

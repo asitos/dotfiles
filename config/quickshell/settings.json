@@ -110,7 +110,8 @@
       "gtk",
       "qt",
       "yazi",
-      "neovim"
+      "neovim",
+      "mako"
     ]
   },
   "dock": {

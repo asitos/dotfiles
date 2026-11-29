@@ -1,0 +1,29 @@
+{
+  "name": "Mako",
+  "category": "system",
+  "icon": "󰂚",
+  "default": true,
+  "detect": {
+    "bin": [
+      "mako"
+    ]
+  },
+  "templates": [
+    {
+      "input": "jalpari.ini",
+      "output": "$XDG_CACHE_HOME/jalpari/apps/mako.ini"
+    }
+  ],
+  "integrate": [
+    {
+      "type": "ini",
+      "file": "$XDG_CONFIG_HOME/mako/config",
+      "values_from": "$XDG_CACHE_HOME/jalpari/apps/mako.ini",
+      "sep": "=",
+      "create": true
+    }
+  ],
+  "reload": [
+    "makoctl reload >/dev/null 2>&1; true"
+  ]
+}
