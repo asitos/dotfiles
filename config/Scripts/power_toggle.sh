@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # Get current mode
 CURRENT_MODE=$(powerprofilesctl get)

@@ -134,7 +134,13 @@ get_audio_dev() {
 }
 
 start_recording() {
-    MONITOR=$(hyprctl monitors -j | jq -r '.[] | select(.focused == true) | .name')
+    if [[ -n "${NIRI_SOCKET:-}" ]] && command -v niri >/dev/null 2>&1; then
+        MONITOR=$(niri msg -j focused-output | jq -r '.name')
+    elif command -v hyprctl >/dev/null 2>&1; then
+        MONITOR=$(hyprctl monitors -j | jq -r '.[] | select(.focused == true) | .name')
+    else
+        MONITOR=""
+    fi
 
     if [[ -z "$MONITOR" || "$MONITOR" == "null" ]]; then
         notify-send "❌ Recording failed" "Couldn't determine focused monitor."

@@ -160,6 +160,7 @@ ansible-playbook -i ansible/inventory.ini ansible/setup.yml -K
 │   ├── kitty/        # terminal emulator config & font settings
 │   ├── mako/         # notification daemon style & behavior
 │   ├── quickshell/   # desktop shell (bar, panels, widgets & jalpari cli)
+│   ├── qylock/       # quickshell lockscreen wrapper & clockwork/orbital theme
 │   ├── Scripts/      # utility scripts (recorder, hotkeys, status toggles)
 │   ├── tofi/         # wayland dmenu / app launcher & matugen themes
 │   ├── waybar/       # waybar status bar config & styles

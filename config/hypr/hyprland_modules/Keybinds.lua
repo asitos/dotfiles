@@ -46,7 +46,7 @@ hl.bind(
 	)
 )
 -- hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("hyprlock"))
-hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("~/.local/share/quickshell-lockscreen/lock.sh"))
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("~/.config/qylock/lock.sh"))
 hl.bind("ALT + SHIFT + L", hl.dsp.exec_cmd("lutris"))
 
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))

@@ -5,8 +5,6 @@ set -euo pipefail
 # ==============================================================================
 # CONFIGURATION
 # ==============================================================================
-MONITOR=$(hyprctl monitors all | awk '/Monitor eDP/ {print $2}' | head -n 1)
-MONITOR=${MONITOR:-eDP-1} # Fallback if not found
 RES="1920x1080"      # Display resolution
 HIGH_HZ="144"        # Performance refresh rate
 LOW_HZ="60"          # Power-saving refresh rate (fallback to safest hardware-supported minimum)
@@ -21,11 +19,35 @@ cmd_exists() {
     command -v "$1" >/dev/null 2>&1
 }
 
-# Ensure critical dependencies exist
-if ! cmd_exists hyprctl; then
-    echo "Error: hyprctl not found! Is Hyprland running?" >&2
+if [ -n "${NIRI_SOCKET:-}" ] && cmd_exists niri; then
+    COMPOSITOR="niri"
+    MONITOR=$(niri msg -j outputs | jq -r 'keys[] | select(startswith("eDP"))' | head -n 1 || true)
+    MONITOR=${MONITOR:-eDP-1}
+elif cmd_exists hyprctl; then
+    COMPOSITOR="hyprland"
+    MONITOR=$(hyprctl monitors all | awk '/Monitor eDP/ {print $2}' | head -n 1 || true)
+    MONITOR=${MONITOR:-eDP-1}
+else
+    echo "Error: neither niri nor hyprctl found!" >&2
     exit 1
 fi
+
+set_monitor_hz() {
+    local target_hz="$1"
+    if [ "$COMPOSITOR" = "niri" ]; then
+        local mode_str
+        mode_str=$(niri msg -j outputs | jq -r --arg out "$MONITOR" --argjson hz "$target_hz" '
+            (.[$out].modes // [])
+            | map(select(.width == 1920 and .height == 1080))
+            | sort_by(((.refresh_rate / 1000) - $hz) | fabs)
+            | .[0]
+            | if . then "\(.width)x\(.height)@\((.refresh_rate / 1000 | tostring))" else empty end
+        ')
+        [ -n "$mode_str" ] && niri msg output "$MONITOR" mode "$mode_str" >/dev/null
+    else
+        hyprctl eval "hl.monitor({ output = '$MONITOR', mode = '${RES}@${target_hz}', scale = ${SCALE} })" >/dev/null
+    fi
+}
 
 # ==============================================================================
 # TOGGLE LOGIC
@@ -53,7 +75,7 @@ if [ ! -f "$STATE_FILE" ]; then
     fi
 
     # 1. Lower refresh rate
-    hyprctl eval "hl.monitor({ output = '$MONITOR', mode = '${RES}@${LOW_HZ}', scale = ${SCALE} })" >/dev/null
+    set_monitor_hz "$LOW_HZ"
 
 
     # 3. Set CPU to power-saver profile
@@ -89,7 +111,7 @@ else
     fi
 
     # 1. Restore high refresh rate
-    hyprctl eval "hl.monitor({ output = '$MONITOR', mode = '${RES}@${HIGH_HZ}', scale = ${SCALE} })" >/dev/null
+    set_monitor_hz "$HIGH_HZ"
 
 
     # 3. Restore CPU governor to balanced

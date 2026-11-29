@@ -1,6 +1,8 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Wayland
+import "../../"
 
 Item {
     id: controller
@@ -10,7 +12,7 @@ Item {
 
     function getFocusedScreen() {
         try {
-            if (typeof Hyprland !== "undefined") {
+            if (typeof Hyprland !== "undefined" && (typeof Compositor === "undefined" || Compositor.name === "hyprland")) {
                 let monName = "";
                 if (Hyprland.focusedMonitor && Hyprland.focusedMonitor.name) {
                     monName = Hyprland.focusedMonitor.name;
@@ -27,6 +29,16 @@ Item {
                 }
             }
         } catch (e) {}
+
+        try {
+            if (typeof ToplevelManager !== "undefined" && ToplevelManager.activeToplevel && ToplevelManager.activeToplevel.screens && ToplevelManager.activeToplevel.screens.length > 0) {
+                return ToplevelManager.activeToplevel.screens[0];
+            }
+        } catch (e) {}
+
+        if (typeof Quickshell !== "undefined" && Quickshell.screens && Quickshell.screens.length > 0) {
+            return Quickshell.screens[0];
+        }
         return null;
     }
 

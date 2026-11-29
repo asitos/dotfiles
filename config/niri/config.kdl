@@ -1,0 +1,417 @@
+// Niri configuration ported 1:1 from Hyprland dotfiles (Quickshell / Jalpari + NixOS/Arch compatible)
+
+prefer-no-csd
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+screenshot-path "~/Pictures/Screenshots/Screenshot_%Y-%m-%d_%H-%M-%S.png"
+
+environment {
+    XDG_SESSION_TYPE "wayland"
+    QT_QPA_PLATFORM "wayland;xcb"
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+    XCURSOR_THEME "Catppuccin-Mocha-Dark-Cursors"
+    XCURSOR_SIZE "24"
+    // Uncomment for dedicated NVIDIA render offload (Misc.lua parity; leave commented to keep Intel iGPU compositing):
+    // LIBVA_DRIVER_NAME "nvidia"
+    // __NV_PRIME_RENDER_OFFLOAD "1"
+    // __NV_PRIME_RENDER_OFFLOAD_PROVIDER "NVIDIA-G0"
+    // __GLX_VENDOR_LIBRARY_NAME "nvidia"
+    // NVD_BACKEND "direct"
+}
+
+cursor {
+    xcursor-theme "Catppuccin-Mocha-Dark-Cursors"
+    xcursor-size 24
+}
+
+input {
+    keyboard {
+        xkb {
+            layout "us"
+            options "caps:escape"
+        }
+        repeat-delay 333
+        repeat-rate 50
+    }
+
+    touchpad {
+        tap
+        natural-scroll
+        dwt
+        accel-profile "adaptive"
+    }
+
+    // Mirrors Hyprland follow_mouse=1: always focus whichever window cursor hovers
+    focus-follows-mouse
+}
+
+gestures {
+    hot-corners {
+        off
+    }
+}
+
+output "eDP-1" {
+    mode "1920x1080@144.002"
+    scale 1.2
+    position x=0 y=0
+    variable-refresh-rate
+}
+
+// output "eDP-2" {
+//     off
+// }
+
+// Persistent named slots prevent open-on-workspace rules from shifting indices 1..8.
+// WorkspacesFace (hideEmptyWorkspaces: true) keeps unused entries hidden on the bar.
+workspace "1"
+workspace "2"
+workspace "3"
+workspace "4"
+workspace "5"
+workspace "6"
+workspace "7"
+workspace "8"
+workspace "spotify"
+workspace "scratch"
+
+layout {
+    gaps 2
+    center-focused-column "never"
+    background-color "transparent"
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+
+    default-column-width { proportion 0.5; }
+
+    focus-ring {
+        width 1
+        active-color "#ffb3b1ee"
+        inactive-color "#524343aa"
+    }
+
+    border {
+        off
+    }
+
+    shadow {
+        off
+    }
+
+    // Mirrors Hyprland groupbar (Decorations.lua)
+    tab-indicator {
+        hide-when-single-tab
+        place-within-column
+        position "top"
+        width 2
+        gap 2
+        length total-proportion=1.0
+        active-color "#ffb3b1"
+        inactive-color "#271d1dcc"
+    }
+}
+
+// Mirrors Hyprland Animations.lua timing feel
+animations {
+    slowdown 0.85
+
+    workspace-switch {
+        spring damping-ratio=0.95 stiffness=900 epsilon=0.0001
+    }
+
+    window-open {
+        duration-ms 160
+        curve "ease-out-cubic"
+    }
+
+    window-close {
+        duration-ms 130
+        curve "ease-out-quad"
+    }
+
+    horizontal-view-movement {
+        spring damping-ratio=0.95 stiffness=850 epsilon=0.0001
+    }
+
+    window-movement {
+        spring damping-ratio=0.95 stiffness=850 epsilon=0.0001
+    }
+
+    window-resize {
+        spring damping-ratio=0.95 stiffness=900 epsilon=0.0001
+    }
+}
+
+// Autostart (Autostart.lua parity)
+spawn-sh-at-startup "~/.config/Scripts/quickshell-start.sh"
+spawn-sh-at-startup "command -v clipse >/dev/null 2>&1 && clipse -listen || ~/.local/bin/clipse -listen"
+spawn-at-startup "hypridle"
+spawn-sh-at-startup "~/.config/Scripts/battery_notif.sh"
+spawn-sh-at-startup "command -v bongocat >/dev/null 2>&1 && ~/.config/Scripts/bongocat.sh"
+spawn-sh-at-startup "if command -v spotify >/dev/null 2>&1; then rm -f \"$HOME/.cache/spotify/Singleton\"* && sleep 4 && spotify; fi"
+spawn-sh-at-startup "if command -v beeper >/dev/null 2>&1; then rm -f \"$HOME/.config/BeeperTexts/Singleton\"* && sleep 4 && beeper; fi"
+spawn-sh-at-startup "command -v kdeconnectd >/dev/null 2>&1 && kdeconnectd"
+spawn-sh-at-startup "command -v kdeconnect-indicator >/dev/null 2>&1 && kdeconnect-indicator"
+
+// Layer rules (Rules.lua + Niri overview wallpaper backdrop)
+layer-rule {
+    match namespace="^wallpaper-bg$"
+    place-within-backdrop true
+}
+
+layer-rule {
+    match namespace="^notifications$"
+    block-out-from "screencast"
+}
+
+// Global window styling (Generals.lua + Decorations.lua: 0px corners, 0.90 active / 0.85 inactive)
+window-rule {
+    geometry-corner-radius 0
+    clip-to-geometry true
+    opacity 0.85
+}
+
+window-rule {
+    match is-focused=true
+    opacity 0.90
+}
+
+window-rule {
+    match is-floating=true
+    opacity 1.0
+}
+
+// Application rules (Rules.lua parity)
+window-rule {
+    match app-id="^clipse$"
+    open-floating true
+    default-column-width { fixed 600; }
+    default-window-height { fixed 400; }
+    default-floating-position x=10 y=10 relative-to="top-left"
+}
+
+window-rule {
+    match app-id="^nm-connection-editor$"
+    open-floating true
+}
+
+window-rule {
+    match app-id="^zen(-beta)?$"
+    open-maximized true
+    open-on-workspace "1"
+}
+
+window-rule {
+    match app-id="^vesktop$"
+    open-on-workspace "5"
+}
+
+window-rule {
+    match app-id="^([sS]potify)$"
+    open-on-workspace "spotify"
+    open-floating true
+    default-column-width { proportion 0.95; }
+    default-window-height { proportion 0.95; }
+    open-focused false
+}
+
+window-rule {
+    match app-id="^([bB]eeper)$"
+    open-on-workspace "scratch"
+    open-floating true
+    default-column-width { proportion 0.95; }
+    default-window-height { proportion 0.95; }
+    open-focused false
+}
+
+window-rule {
+    match title="^(Open|Save|Choose File|Preferences|Properties)$"
+    open-floating true
+}
+
+window-rule {
+    match title="Picture in Picture"
+    open-floating true
+    default-column-width { fixed 480; }
+    default-window-height { fixed 270; }
+    default-floating-position x=20 y=50 relative-to="bottom-right"
+}
+
+window-rule {
+    match app-id="^(sensors|bluetui|thunar|nwg-look|org\\.kde\\.kdeconnect\\.sms|aichat|nmtui|battery|pulsemixer|org\\.gnome\\.Nautilus|org\\.kde\\.kdeconnect\\.app|localsend)$"
+    open-floating true
+    opacity 1.0
+    default-column-width { proportion 0.55; }
+    default-window-height { proportion 0.60; }
+}
+
+window-rule {
+    match app-id="^one\\.alynx\\.showmethekey$" title="^Floating Window - Show Me The Key$"
+    open-floating true
+    opacity 1.0
+    open-focused false
+    default-column-width { fixed 500; }
+    default-window-height { fixed 80; }
+    default-floating-position x=0 y=30 relative-to="bottom"
+}
+
+window-rule {
+    match app-id="^one\\.alynx\\.showmethekey$" title="^Show Me The Key$"
+    open-floating true
+    opacity 1.0
+    default-column-width { fixed 700; }
+    default-window-height { fixed 600; }
+}
+
+binds {
+    // Core apps & launchers (Keybinds.lua parity)
+    Super+Q { spawn "kitty"; }
+    Super+R { spawn-sh "tofi-drun --drun-launch=true"; }
+    Super+Escape { spawn-sh "killall tofi tofi-drun hints hintsd"; }
+    Super+E { spawn "kitty" "-e" "yazi"; }
+    Super+V { spawn "kitty" "--class" "clipse" "--title" "clipse-floating" "-e" "clipse"; }
+    Super+F { spawn-sh "command -v zen-browser >/dev/null 2>&1 && zen-browser || command -v zen-beta >/dev/null 2>&1 && zen-beta || zen"; }
+    Super+O { spawn "obsidian"; }
+    Super+D { spawn "vesktop"; }
+    Super+Shift+N { spawn "nm-connection-editor"; }
+    Super+Shift+B { spawn-sh "~/.config/Scripts/beeper-toggle.sh"; }
+    Super+M { spawn-sh "~/.config/Scripts/spotify-toggle.sh"; }
+    Super+Shift+G { spawn-sh "remotegamepad &"; }
+    Super+Shift+K { spawn-sh "pkill kdeconnect-app || kdeconnect-app"; }
+    Alt+Shift+L { spawn "lutris"; }
+    Alt+Shift+C { spawn-sh "~/.config/Scripts/college-mode.sh"; }
+    Super+W { spawn "wayhint"; }
+    Alt+C { spawn "hyprpicker" "-a"; }
+
+    // Window, column & tabbed-group management
+    Super+C { close-window; }
+    Super+T { toggle-window-floating; }
+    Super+Shift+F { fullscreen-window; }
+    Super+G { toggle-overview; }
+    Super+A { toggle-column-tabbed-display; }
+    Super+Tab { focus-window-down-or-top; }
+    Super+Shift+Tab { focus-window-up-or-bottom; }
+    Super+S { swap-window-right; }
+    Super+X { set-column-width "+10%"; }
+    Super+Z { set-column-width "-10%"; }
+    // Alt+Tab/Return/Preset helper for scrollable columns:
+    Super+Shift+A { switch-preset-column-width; }
+
+    Super+H { focus-column-left; }
+    Super+L { focus-column-right; }
+    Super+K { focus-window-up; }
+    Super+J { focus-window-down; }
+
+    Super+Ctrl+H { consume-or-expel-window-left; }
+    Super+Ctrl+L { consume-or-expel-window-right; }
+    Super+Ctrl+K { move-window-up; }
+    Super+Ctrl+J { move-window-down; }
+    Super+Ctrl+U { expel-window-from-column; }
+    Super+BracketLeft { move-column-left; }
+    Super+BracketRight { move-column-right; }
+    Super+Shift+Left { move-column-left; }
+    Super+Shift+Right { move-column-right; }
+
+    // Named scratch/music workspaces (Hyprland special:spotify & special:scratch equivalents)
+    Super+Space { spawn-sh "~/.config/Scripts/spotify-toggle.sh"; }
+    Alt+Space { spawn-sh "~/.config/Scripts/beeper-toggle.sh"; }
+    Super+Shift+Space { move-window-to-workspace "spotify"; }
+    Alt+Shift+Space { move-window-to-workspace "scratch"; }
+
+    // Workspaces 1..10
+    Super+1 { focus-workspace 1; }
+    Super+2 { focus-workspace 2; }
+    Super+3 { focus-workspace 3; }
+    Super+4 { focus-workspace 4; }
+    Super+5 { focus-workspace 5; }
+    Super+6 { focus-workspace 6; }
+    Super+7 { focus-workspace 7; }
+    Super+8 { focus-workspace 8; }
+    Super+9 { focus-workspace 9; }
+    Super+0 { focus-workspace 10; }
+
+    Super+Shift+1 { move-column-to-workspace 1; }
+    Super+Shift+2 { move-column-to-workspace 2; }
+    Super+Shift+3 { move-column-to-workspace 3; }
+    Super+Shift+4 { move-column-to-workspace 4; }
+    Super+Shift+5 { move-column-to-workspace 5; }
+    Super+Shift+6 { move-column-to-workspace 6; }
+    Super+Shift+7 { move-column-to-workspace 7; }
+    Super+Shift+8 { move-column-to-workspace 8; }
+    Super+Shift+9 { move-column-to-workspace 9; }
+    Super+Shift+0 { move-column-to-workspace 10; }
+
+    // Jalpari Shell & QuickActions (SUPER + ALT)
+    Super+Shift+W { spawn "jalpari" "ui" "bar" "autohide"; }
+    Super+Alt+A { spawn "jalpari" "ui" "toggle" "quickactions"; }
+    Super+Alt+H { spawn "jalpari" "ui" "toggle" "quickactions" "prev"; }
+    Super+Alt+L { spawn "jalpari" "ui" "toggle" "quickactions" "next"; }
+    Super+Alt+D { spawn "jalpari" "ui" "toggle" "quickactions" "draw"; }
+    Super+Alt+T { spawn "jalpari" "ui" "toggle" "quickactions" "timer"; }
+    Super+Alt+K { spawn "jalpari" "ui" "toggle" "quickactions" "calc"; }
+    Super+Alt+Equal { spawn "jalpari" "ui" "toggle" "quickactions" "calc"; }
+    Super+Alt+J { spawn "jalpari" "ui" "toggle" "quickactions" "notes"; }
+    Super+Alt+Shift+N { spawn "jalpari" "ui" "toggle" "quickactions" "notes"; }
+    Super+Alt+I { spawn "jalpari" "ui" "toggle" "quickactions" "sysinfo"; }
+    Super+Alt+U { spawn "jalpari" "ui" "toggle" "quickactions" "wellbeing"; }
+    Super+Alt+Y { spawn "jalpari" "ui" "toggle" "quickactions" "spotify"; }
+
+    Super+Alt+Shift+H { move-column-to-workspace-up; }
+    Super+Alt+Shift+L { move-column-to-workspace-down; }
+
+    Super+Alt+Q { spawn "jalpari" "ui" "close"; }
+    Super+Alt+Escape { spawn "jalpari" "ui" "close"; }
+
+    Super+Alt+W { spawn "jalpari" "ui" "toggle" "wallpaper"; }
+    Super+Alt+B { spawn "jalpari" "ui" "toggle" "network" "bt"; }
+    Super+Alt+M { spawn "jalpari" "ui" "toggle" "music"; }
+    Super+Alt+C { spawn "jalpari" "ui" "toggle" "calendar"; }
+    Super+Alt+N { spawn "jalpari" "ui" "toggle" "network"; }
+    Super+Alt+V { spawn "jalpari" "ui" "toggle" "volume"; }
+    Super+Alt+S { spawn "jalpari" "settings"; }
+    Super+Alt+Backspace { spawn "jalpari" "restart"; }
+
+    // Screenshots, recording, hardware & power
+    Super+Shift+S { screenshot; }
+    Super+Shift+C { spawn-sh "mkdir -p \"$HOME/Pictures/screenshots\" && grim -g \"$(slurp)\" \"$HOME/Pictures/screenshots/screenshot_$(date +%Y%m%d_%H%M%S).png\""; }
+    Print { screenshot-window; }
+    Alt+S repeat=false { spawn-sh "~/.config/Scripts/full_screenshot.sh"; }
+    Alt+R repeat=false { spawn-sh "~/.config/Scripts/screen_recorder.sh"; }
+    Super+Shift+R repeat=false { spawn-sh "~/.config/Scripts/screen_recorder.sh"; }
+    Super+Alt+R repeat=false { spawn-sh "~/.config/Scripts/screen_recorder.sh --toggle-audio"; }
+    Super+Shift+T { spawn-sh "~/.config/Scripts/ocr.sh"; }
+    Super+N { spawn-sh "~/.config/Scripts/toggle-speaker.sh"; }
+    Super+P { spawn-sh "~/.config/Scripts/power_toggle.sh"; }
+    Super+Backspace { spawn-sh "~/.config/Scripts/powermenu.sh"; }
+    Super+Shift+H { spawn-sh "~/.config/Scripts/hotspot-toggle.sh"; }
+    Super+Shift+Slash { show-hotkey-overlay; }
+    Super+Shift+L { spawn "hyprlock"; }
+    Super+B { spawn-sh "bluetoothctl connect 10:E4:C2:5F:84:6E && killall galaxybudsclient; sleep 2; galaxybudsclient /StartMinimized &"; }
+    Super+Shift+P { spawn "systemctl" "poweroff"; }
+    Super+Shift+O { spawn "systemctl" "reboot"; }
+
+    // Audio, brightness & media
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume -l 1.2 @DEFAULT_AUDIO_SINK@ 10%+ && (paplay /run/current-system/sw/share/sounds/freedesktop/stereo/audio-volume-change.oga 2>/dev/null || paplay /usr/share/sounds/freedesktop/stereo/audio-volume-change.oga 2>/dev/null || true)"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 10%- && (paplay /run/current-system/sw/share/sounds/freedesktop/stereo/audio-volume-change.oga 2>/dev/null || paplay /usr/share/sounds/freedesktop/stereo/audio-volume-change.oga 2>/dev/null || true)"; }
+    XF86AudioMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "set" "10%+"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "set" "10%-"; }
+    XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
+
+    Alt+BracketRight allow-when-locked=true { spawn-sh "wpctl set-volume -l 1.2 @DEFAULT_AUDIO_SINK@ 10%+ && (paplay /run/current-system/sw/share/sounds/freedesktop/stereo/audio-volume-change.oga 2>/dev/null || paplay /usr/share/sounds/freedesktop/stereo/audio-volume-change.oga 2>/dev/null || true)"; }
+    Alt+BracketLeft allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 10%- && (paplay /run/current-system/sw/share/sounds/freedesktop/stereo/audio-volume-change.oga 2>/dev/null || paplay /usr/share/sounds/freedesktop/stereo/audio-volume-change.oga 2>/dev/null || true)"; }
+    Alt+Slash allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    Alt+Backslash allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    Alt+Apostrophe allow-when-locked=true { spawn "brightnessctl" "set" "10%+"; }
+    Alt+Semicolon allow-when-locked=true { spawn "brightnessctl" "set" "10%-"; }
+}

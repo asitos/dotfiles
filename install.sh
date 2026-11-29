@@ -38,7 +38,7 @@ done
 
 # Dependency definitions: command:package_name:category
 DEPENDENCIES=(
-    "hyprland:hyprland:Core"
+    "niri|hyprland:hyprland:Core (Compositor)"
     "quickshell:quickshell:Core"
     "kitty:kitty:Core"
     "fish:fish:Core"
@@ -61,8 +61,19 @@ check_dependencies() {
 
     for entry in "${DEPENDENCIES[@]}"; do
         IFS=":" read -r cmd pkg category <<< "$entry"
-        if command -v "$cmd" >/dev/null 2>&1; then
-            echo -e "  [${GREEN}✓${RESET}] $cmd ($category)"
+        local found_cmd=""
+        local IFS_SAVE="$IFS"
+        IFS="|"
+        for alt in $cmd; do
+            if command -v "$alt" >/dev/null 2>&1; then
+                found_cmd="$alt"
+                break
+            fi
+        done
+        IFS="$IFS_SAVE"
+
+        if [ -n "$found_cmd" ]; then
+            echo -e "  [${GREEN}✓${RESET}] $found_cmd ($category)"
         else
             echo -e "  [${RED}✗${RESET}] $cmd ($category - package: $pkg)"
             missing+=("$cmd")
