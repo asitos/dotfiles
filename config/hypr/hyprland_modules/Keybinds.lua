@@ -194,7 +194,8 @@ hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd("jalpari msg toggle quickaction
 
 -- QuickActions Tools
 hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd("jalpari msg toggle quickactions draw"))
-hl.bind(mainMod .. " + ALT + T", hl.dsp.exec_cmd("jalpari msg toggle quickactions timer"))
+hl.bind(mainMod .. " + ALT + E", hl.dsp.exec_cmd("jalpari msg toggle quickactions timer"))
+hl.bind(mainMod .. " + ALT + T", hl.dsp.exec_cmd("jalpari msg toggle quickactions translate"))
 hl.bind(mainMod .. " + ALT + K", hl.dsp.exec_cmd("jalpari msg toggle quickactions calc"))
 hl.bind(mainMod .. " + ALT + equal", hl.dsp.exec_cmd("jalpari msg toggle quickactions calc"))
 hl.bind(mainMod .. " + ALT + J", hl.dsp.exec_cmd("jalpari msg toggle quickactions notes"))

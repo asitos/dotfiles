@@ -425,7 +425,8 @@ Variants {
                 "actions/Notes.qml",
                 "actions/Calculator.qml",
                 "actions/Wellbeing.qml",
-                "actions/Spotify.qml"
+                "actions/Spotify.qml",
+                "actions/TranslateAction.qml"
             ]
 
             property int tabCount: Math.max(1, tabModules.length)
@@ -446,6 +447,8 @@ Variants {
                     return { name: typeof I18n !== "undefined" ? I18n.t("quickactions.tabs.wellbeing", "Screen Time") : "Screen Time", icon: "󰄉" };
                 } else if (mod.indexOf("Spotify") !== -1) {
                     return { name: I18n.t("quickactions.tabs.spotify", "Spotify"), icon: "󰓇" };
+                } else if (mod.indexOf("Translate") !== -1) {
+                    return { name: I18n.t("quickactions.tabs.translate", "Translate"), icon: "󰗊" };
                 }
                 return { name: I18n.t("quickactions.tabs.tab"), icon: "󰍜" };
             }
@@ -490,6 +493,12 @@ Variants {
                 function onShowSpotifyRequested(screen) {
                     if (floatingWidget.matchesScreen(screen)) {
                         floatingWidget.showSpotify();
+                    }
+                }
+
+                function onShowTranslateRequested(screen) {
+                    if (floatingWidget.matchesScreen(screen)) {
+                        floatingWidget.showTranslate();
                     }
                 }
 
@@ -547,6 +556,7 @@ Variants {
                     if ((k === "calc" || k === "calculator" || k === "math") && mod.indexOf("calculator") !== -1) return i;
                     if ((k === "wellbeing" || k === "screentime" || k === "screen" || k === "focus") && mod.indexOf("wellbeing") !== -1) return i;
                     if ((k === "spotify" || k === "music" || k === "song" || k === "player") && mod.indexOf("spotify") !== -1) return i;
+                    if ((k === "translate" || k === "tr" || k === "lang") && mod.indexOf("translate") !== -1) return i;
                     if (mod.indexOf(k) !== -1) return i;
                 }
                 let idx = parseInt(k);
@@ -613,7 +623,11 @@ Variants {
             }
 
             function showSpotify() {
-                floatingWidget.showTab("Spotify", 5);
+                floatingWidget.showTab("Spotify", 6);
+            }
+
+            function showTranslate() {
+                floatingWidget.showTab("Translate", 7);
             }
 
             function showTab(key, fallbackIndex) {

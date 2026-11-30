@@ -1565,6 +1565,16 @@
         "offline": "Rates unavailable"
       }
     },
+    "translate": {
+      "auto_detect": "Auto Detect",
+      "detected": "Detected: {lang}",
+      "placeholder": "Type or paste text to translate...",
+      "empty_output": "Translation appears here",
+      "translating": "Translating...",
+      "copied": "Copied",
+      "parse_error": "Invalid response",
+      "network_error": "Network unavailable"
+    },
     "tabs": {
       "draw": "Draw",
       "system": "System",
@@ -1573,6 +1583,7 @@
       "calculator": "Calculator",
       "wellbeing": "Screen Time",
       "spotify": "Spotify",
+      "translate": "Translate",
       "tab": "Tab"
     }
   },

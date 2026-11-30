@@ -87,6 +87,30 @@ if status is-interactive
     alias aawaaz="bluetoothctl connect 41:42:84:84:84:84"
     alias rajma="bluetoothctl connect 10:E4:C2:5F:84:6E"
 
+    # ROS 2 Lyrical (Ubuntu 26.04 distrobox)
+    if not set -q CONTAINER_ID
+        function ros --description "Enter ros2-lyrical container or run a ROS 2 command"
+            if test (count $argv) -eq 0
+                distrobox enter ros2-lyrical
+            else
+                distrobox enter ros2-lyrical -- bash -c 'export QT_QPA_PLATFORM=xcb; source /opt/ros/lyrical/setup.bash; [ -f "$HOME/Projects/ros2/install/setup.bash" ] && source "$HOME/Projects/ros2/install/setup.bash"; [ -f install/setup.bash ] && source install/setup.bash; exec "$@"' _ $argv
+            end
+        end
+        alias ros-stop="distrobox stop ros2-lyrical --yes"
+        function ros2 --wraps=ros2 --description "Run ros2 in ros2-lyrical container"
+            ros ros2 $argv
+        end
+        function rviz --description "Launch rviz2 in ros2-lyrical container"
+            ros rviz2 $argv
+        end
+        function rqt --description "Launch rqt in ros2-lyrical container"
+            ros rqt $argv
+        end
+        function colcon --wraps=colcon --description "Run colcon in ros2-lyrical container"
+            ros colcon $argv
+        end
+    end
+
     set -gx fish_color_command b4befe
 
     set -gx fish_color_param f5e0dc

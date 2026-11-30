@@ -15,6 +15,7 @@ Item {
     signal showSystemUsageRequested(var screen)
     signal showNotesRequested(var screen)
     signal showSpotifyRequested(var screen)
+    signal showTranslateRequested(var screen)
     signal openRequested(var screen)
     signal closeRequested(var screen)
 
@@ -64,6 +65,11 @@ Item {
     function showSpotify(screen) {
         let target = targetScreen(screen);
         if (target) controller.showSpotifyRequested(target);
+    }
+
+    function showTranslate(screen) {
+        let target = targetScreen(screen);
+        if (target) controller.showTranslateRequested(target);
     }
 
     function open(screen) {
@@ -128,6 +134,10 @@ Item {
             controller.toggleTab("spotify", null);
         }
 
+        function toggleTranslate() {
+            controller.toggleTab("translate", null);
+        }
+
         function showSystemUsage() {
             controller.showSystemUsage(null);
         }
@@ -138,6 +148,10 @@ Item {
 
         function showSpotify() {
             controller.showSpotify(null);
+        }
+
+        function showTranslate() {
+            controller.showTranslate(null);
         }
 
         function open() {
