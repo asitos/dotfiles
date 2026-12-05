@@ -1,0 +1,33 @@
+# ~/.config/haj/haj.toml
+# default options
+
+[general]
+animations = true
+aur_only = false
+repo_only = false
+build_dir = "~/.cache/haj/aur"
+diff_prog = "vimdiff"
+# privilege_cmd = "doas" # leave unset (or omit) to auto-detect sudo/doas/run0/pkexec
+verbose = false
+
+[colors]
+# themes: default, custom, catppuccin-latte, catppuccin-frappe,
+#         catppuccin-macchiato, catppuccin-mocha, tokyo-night, tokyo-storm,
+#         dracula, nord, gruvbox-dark, gruvbox-material, onedark,
+#         everforest-dark, kanagawa-wave, kanagawa-dragon,
+#         solarized-dark, monokai, ayu, flexoki-dark
+theme = "default"
+
+# only used when theme = "custom"
+# accent = "cyan"
+# secondary = "magenta"
+# heading = "light_magenta"
+# text = "white"
+# muted = "dark_gray"
+# success = "green"
+# warning = "yellow"
+# error = "red"
+# repo_core = "cyan"
+# repo_extra = "green"
+# repo_multilib = "yellow"
+# repo_aur = "magenta"

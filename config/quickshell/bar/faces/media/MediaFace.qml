@@ -130,7 +130,13 @@ Item {
         text: root.singleLineMediaText
     }
 
-    readonly property real maxMediaWidth: barWindow ? barWindow.cs(350) : 350
+    readonly property real maxMediaWidth: {
+        let cap = barWindow ? barWindow.cs(350) : 350;
+        if (barWindow && barWindow.width > 0) {
+            return Math.min(cap, Math.max(barWindow.cs(110), Math.round(barWindow.width * 0.22)));
+        }
+        return cap;
+    }
     readonly property real minMediaWidth: barWindow ? barWindow.cs(40) : 40
     property real dynamicColWidth: Math.max(minMediaWidth, Math.min(maxMediaWidth, Math.ceil(mediaTextMetrics.width) + (barWindow ? barWindow.cs(6) : 6)))
 

@@ -102,10 +102,11 @@ Item {
         return {};
     }
 
-    readonly property bool perMonitorNumbering: Compositor.name === "hyprland" && workspacesSettings.perMonitorNumbering === true
+    readonly property bool perMonitorNumbering: Compositor.name === "hyprland" && workspacesSettings.perMonitorNumbering === true && (Quickshell.screens ? Quickshell.screens.length > 1 : false)
     readonly property var monitorBlock: {
         let m = workspacesSettings.monitors;
-        return (perMonitorNumbering && m && m[myOutput]) ? m[myOutput] : null;
+        if (!perMonitorNumbering || !m) return null;
+        return m[myOutput] || (!myOutput.startsWith("eDP-") && m["HDMI-A-1"] ? m["HDMI-A-1"] : null);
     }
     readonly property int blockSize: {
         let n = monitorBlock ? Math.floor(Number(monitorBlock.count)) : 0;

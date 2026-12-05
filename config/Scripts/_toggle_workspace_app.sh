@@ -36,5 +36,5 @@ if [ -n "${NIRI_SOCKET:-}" ] && command -v niri >/dev/null 2>&1; then
         niri msg action focus-workspace "$WORKSPACE" >/dev/null 2>&1
     fi
 elif command -v hyprctl >/dev/null 2>&1; then
-    hyprctl eval "hl.dispatch(hl.dsp.workspace.toggle_special(\"$WORKSPACE\"))" >/dev/null 2>&1
+    hyprctl eval "local ok, m = pcall(require, \"hyprland_modules/Monitors\"); if ok and type(m) == \"table\" and m.toggle_special then m.toggle_special(\"$WORKSPACE\") else hl.dispatch(hl.dsp.workspace.toggle_special(\"$WORKSPACE\")) end" >/dev/null 2>&1
 fi

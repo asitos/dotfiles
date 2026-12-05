@@ -191,7 +191,7 @@ Item {
 
                 Text {
                     anchors.centerIn: parent
-                    text: (wsPill.index + 1).toString()
+                    text: ((widget && widget.hyprBase ? widget.hyprBase : 0) + wsPill.index + 1).toString()
                     font.family: "JetBrains Mono"
                     font.pixelSize: widget ? widget.s(widget.isCompact ? 12 : 14) : 14
                     font.weight: wsPill.isActive ? Font.Black : (wsPill.isOccupied ? Font.Bold : Font.Medium)

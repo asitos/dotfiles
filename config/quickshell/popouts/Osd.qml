@@ -265,13 +265,21 @@ PanelWindow {
         }
     }
 
+    readonly property string targetMonitorName: (osdWindow.screen && osdWindow.screen.name) ? osdWindow.screen.name : ""
+
+    function applyOsdBrightness(val) {
+        let isExt = OsdController.isExternalMonitor(osdWindow.targetMonitorName);
+        let pct = OsdController.applyMonitorBrightness(osdWindow.targetMonitorName, val, false, isExt ? 10 : 0);
+        OsdController.briVal = pct;
+    }
+
     Timer {
         id: briCmdThrottle
         interval: 120
         property int targetPct: -1
         onTriggered: {
             if (targetPct >= 0) {
-                Quickshell.execDetached(["sh", "-c", "if command -v brightnessctl >/dev/null 2>&1; then brightnessctl s " + targetPct + "%; elif command -v jalpari-core >/dev/null 2>&1; then jalpari-core brightness set " + targetPct + "; fi"]);
+                osdWindow.applyOsdBrightness(targetPct);
                 targetPct = -1;
             }
         }
@@ -444,9 +452,8 @@ PanelWindow {
                         } else if (osdWindow.kind === "brightness") {
                             briCmdThrottle.stop();
                             briCmdThrottle.targetPct = -1;
-                            let target = osdWindow.briVal > 0 ? 0 : 100;
-                            OsdController.briVal = target;
-                            Quickshell.execDetached(["sh", "-c", "if command -v brightnessctl >/dev/null 2>&1; then brightnessctl s " + target + "%; elif command -v jalpari-core >/dev/null 2>&1; then jalpari-core brightness set " + target + "; fi"]);
+                            let minVal = OsdController.isExternalMonitor(osdWindow.targetMonitorName) ? 20 : 0;
+                            osdWindow.applyOsdBrightness(osdWindow.briVal > minVal ? minVal : 100);
                         }
                     }
                 }
@@ -509,7 +516,7 @@ PanelWindow {
                         OsdController.restartTimer();
                         if (osdWindow.kind === "brightness" && briCmdThrottle.targetPct >= 0) {
                             briCmdThrottle.stop();
-                            Quickshell.execDetached(["sh", "-c", "if command -v brightnessctl >/dev/null 2>&1; then brightnessctl s " + briCmdThrottle.targetPct + "%; elif command -v jalpari-core >/dev/null 2>&1; then jalpari-core brightness set " + briCmdThrottle.targetPct + "; fi"]);
+                            osdWindow.applyOsdBrightness(briCmdThrottle.targetPct);
                             briCmdThrottle.targetPct = -1;
                         }
                     }
@@ -517,8 +524,10 @@ PanelWindow {
                         OsdController.restartTimer();
                         let pct = Math.max(0, Math.min(100, Math.round(val)));
                         if (osdWindow.kind === "brightness") {
-                            OsdController.briVal = pct;
-                            briCmdThrottle.targetPct = pct;
+                            let minVal = OsdController.isExternalMonitor(osdWindow.targetMonitorName) ? 10 : 0;
+                            let clamped = Math.max(minVal, pct);
+                            OsdController.briVal = clamped;
+                            briCmdThrottle.targetPct = clamped;
                             if (!briCmdThrottle.running) briCmdThrottle.start();
                         } else if (osdWindow.kind === "volume") {
                             cmdThrottle.targetPct = pct;
@@ -612,9 +621,8 @@ PanelWindow {
                             } else if (osdWindow.kind === "brightness") {
                                 briCmdThrottle.stop();
                                 briCmdThrottle.targetPct = -1;
-                                let target = osdWindow.briVal > 0 ? 0 : 100;
-                                OsdController.briVal = target;
-                                Quickshell.execDetached(["sh", "-c", "if command -v brightnessctl >/dev/null 2>&1; then brightnessctl s " + target + "%; elif command -v jalpari-core >/dev/null 2>&1; then jalpari-core brightness set " + target + "; fi"]);
+                                let minVal = OsdController.isExternalMonitor(osdWindow.targetMonitorName) ? 20 : 0;
+                                osdWindow.applyOsdBrightness(osdWindow.briVal > minVal ? minVal : 100);
                             }
                         }
                     }
@@ -713,7 +721,7 @@ PanelWindow {
                         OsdController.restartTimer();
                         if (osdWindow.kind === "brightness" && briCmdThrottle.targetPct >= 0) {
                             briCmdThrottle.stop();
-                            Quickshell.execDetached(["sh", "-c", "if command -v brightnessctl >/dev/null 2>&1; then brightnessctl s " + briCmdThrottle.targetPct + "%; elif command -v jalpari-core >/dev/null 2>&1; then jalpari-core brightness set " + briCmdThrottle.targetPct + "; fi"]);
+                            osdWindow.applyOsdBrightness(briCmdThrottle.targetPct);
                             briCmdThrottle.targetPct = -1;
                         }
                     }
@@ -721,8 +729,10 @@ PanelWindow {
                         OsdController.restartTimer();
                         let pct = Math.max(0, Math.min(100, Math.round(val)));
                         if (osdWindow.kind === "brightness") {
-                            OsdController.briVal = pct;
-                            briCmdThrottle.targetPct = pct;
+                            let minVal = OsdController.isExternalMonitor(osdWindow.targetMonitorName) ? 10 : 0;
+                            let clamped = Math.max(minVal, pct);
+                            OsdController.briVal = clamped;
+                            briCmdThrottle.targetPct = clamped;
                             if (!briCmdThrottle.running) briCmdThrottle.start();
                         } else if (osdWindow.kind === "volume") {
                             cmdThrottle.targetPct = pct;

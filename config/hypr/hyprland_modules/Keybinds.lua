@@ -83,8 +83,8 @@ hl.bind(
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
 	{ locked = true, repeating = false }
 )
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 10%+"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 10%-"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("~/.config/Scripts/monitor-brightness.sh step +10"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("~/.config/Scripts/monitor-brightness.sh step -10"), { locked = true, repeating = true })
 
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
@@ -114,8 +114,8 @@ hl.bind(
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
 	{ locked = true, repeating = false }
 )
-hl.bind("ALT + apostrophe", hl.dsp.exec_cmd("brightnessctl set 10%+"), { locked = true, repeating = true })
-hl.bind("ALT + semicolon", hl.dsp.exec_cmd("brightnessctl set 10%-"), { locked = true, repeating = true })
+hl.bind("ALT + apostrophe", hl.dsp.exec_cmd("~/.config/Scripts/monitor-brightness.sh step +10"), { locked = true, repeating = true })
+hl.bind("ALT + semicolon", hl.dsp.exec_cmd("~/.config/Scripts/monitor-brightness.sh step -10"), { locked = true, repeating = true })
 
 hl.bind("ALT + C", hl.dsp.exec_cmd("hyprpicker -a"))
 
@@ -137,6 +137,15 @@ for i = 1, 10 do
 	hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
 
+-- Multi-monitor focus, move, and swap (laptop panel toggle SUPER+CTRL+SHIFT+K lives in Monitors.lua)
+hl.bind(mainMod .. " + comma", hl.dsp.focus({ monitor = "-1" }), { description = "Focus previous monitor" })
+hl.bind(mainMod .. " + period", hl.dsp.focus({ monitor = "+1" }), { description = "Focus next monitor" })
+hl.bind(mainMod .. " + SHIFT + comma", hl.dsp.window.move({ monitor = "-1" }), { description = "Move window to previous monitor" })
+hl.bind(mainMod .. " + SHIFT + period", hl.dsp.window.move({ monitor = "+1" }), { description = "Move window to next monitor" })
+hl.bind(mainMod .. " + CTRL + comma", hl.dsp.workspace.move({ monitor = "-1" }), { description = "Move workspace to previous monitor" })
+hl.bind(mainMod .. " + CTRL + period", hl.dsp.workspace.move({ monitor = "+1" }), { description = "Move workspace to next monitor" })
+hl.bind(mainMod .. " + ALT + period", hl.dsp.workspace.swap_monitors({ monitor1 = "current", monitor2 = "+1" }), { description = "Swap workspaces across monitors" })
+
 hl.bind("SUPER + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 hl.bind("SUPER + SHIFT + K", hl.dsp.exec_cmd("pkill kdeconnect-app || kdeconnect-app"), { repeating = false })
 
@@ -145,8 +154,14 @@ hl.bind("SUPER + X", hl.dsp.layout("splitratio +0.1"))
 hl.bind("SUPER + Z", hl.dsp.layout("splitratio -0.1"))
 hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" }))
 
-hl.bind("SUPER + SPACE", hl.dsp.workspace.toggle_special("spotify"))
-hl.bind("ALT + SPACE", hl.dsp.workspace.toggle_special("scratch"))
+local monitors = require("hyprland_modules/Monitors")
+
+hl.bind("SUPER + SPACE", function()
+	monitors.toggle_special("spotify")
+end, { description = "Toggle spotify special workspace" })
+hl.bind("ALT + SPACE", function()
+	monitors.toggle_special("scratch")
+end, { description = "Toggle scratch special workspace" })
 hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.move({ workspace = "special:spotify" }))
 hl.bind("ALT + SHIFT + Space", hl.dsp.window.move({ workspace = "special:scratch" }))
 

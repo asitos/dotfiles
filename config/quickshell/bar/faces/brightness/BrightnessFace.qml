@@ -55,8 +55,15 @@ BarFaceBase {
         return true;
     }
 
+    readonly property string myOutput: (barWindow && barWindow.screen && barWindow.screen.name) ? barWindow.screen.name : ""
+    readonly property bool isExternalOutput: OsdController.isExternalMonitor(myOutput)
     property int initBri: 100
-    property int sysBrightness: isPreview ? 80 : (OsdController.brightnessInitialized ? OsdController.sysBrightness : initBri)
+    property int sysBrightness: {
+        void OsdController.extBriRev;
+        if (isPreview) return 80;
+        if (isExternalOutput) return OsdController.getExternalBrightness(myOutput);
+        return OsdController.brightnessInitialized ? OsdController.sysBrightness : initBri;
+    }
     property string briPercent: sysBrightness + "%"
     property string briIcon: sysBrightness > 70 ? "󰃠" : (sysBrightness > 35 ? "󰃟" : "󰃞")
     property bool isBrightActive: sysBrightness > 0
@@ -108,14 +115,18 @@ BarFaceBase {
 
     Process {
         id: quickInitBri
-        running: !root.isPreview && !OsdController.brightnessInitialized
-        command: ["sh", "-c", "if command -v brightnessctl >/dev/null 2>&1; then brightnessctl -m | cut -d, -f4 | tr -d '%'; elif command -v jalpari-core >/dev/null 2>&1; then jalpari-core brightness get; fi"]
+        running: !root.isPreview && (root.isExternalOutput || !OsdController.brightnessInitialized)
+        command: root.isExternalOutput
+            ? [Quickshell.env("HOME") + "/.config/Scripts/monitor-brightness.sh", "get", root.myOutput]
+            : ["sh", "-c", "if command -v brightnessctl >/dev/null 2>&1; then brightnessctl -m | cut -d, -f4 | tr -d '%'; elif command -v jalpari-core >/dev/null 2>&1; then jalpari-core brightness get; fi"]
         stdout: SplitParser {
             onRead: data => {
                 let val = parseInt(data.trim());
                 if (!isNaN(val) && val >= 0) {
                     root.initBri = val;
-                    if (!OsdController.brightnessInitialized) {
+                    if (root.isExternalOutput) {
+                        OsdController.setExternalBrightness(root.myOutput, val, true);
+                    } else if (!OsdController.brightnessInitialized) {
                         OsdController.sysBrightness = val;
                     }
                 }
@@ -131,12 +142,10 @@ BarFaceBase {
     }
 
     function setBrightness(val) {
-        let target = Math.max(5, Math.min(100, Math.round(val)));
-        root.initBri = target;
-        OsdController.sysBrightness = target;
-        OsdController.briVal = target;
-        Quickshell.execDetached(["sh", "-c", "if command -v brightnessctl >/dev/null 2>&1; then brightnessctl s " + target + "%; elif command -v jalpari-core >/dev/null 2>&1; then jalpari-core brightness set " + target + "; fi"]);
-        OsdController.show("brightness", target);
+        let target = OsdController.applyMonitorBrightness(root.myOutput, val, true);
+        if (!root.isExternalOutput) {
+            root.initBri = target;
+        }
     }
 
     MouseArea {
@@ -150,7 +159,7 @@ BarFaceBase {
             if (mouse.button === Qt.RightButton) {
                 root.setBrightness(root.sysBrightness > 50 ? 30 : 100);
             } else {
-                OsdController.show("brightness", root.sysBrightness);
+                OsdController.show("brightness", root.sysBrightness, barWindow ? barWindow.screen : null);
             }
         }
 
@@ -162,8 +171,7 @@ BarFaceBase {
                 let steps = Math.trunc(root.wheelAccumulator / threshold);
                 root.wheelAccumulator = root.wheelAccumulator % threshold;
                 if (steps !== 0) {
-                    let newBri = Math.max(5, Math.min(100, root.sysBrightness + (steps * 5)));
-                    root.setBrightness(newBri);
+                    root.setBrightness(root.sysBrightness + (steps * 5));
                 }
             }
         }
@@ -343,7 +351,7 @@ BarFaceBase {
                     if (mouse.button === Qt.RightButton) {
                         root.setBrightness(root.sysBrightness > 50 ? 30 : 100);
                     } else {
-                        OsdController.show("brightness", root.sysBrightness);
+                        OsdController.show("brightness", root.sysBrightness, barWindow ? barWindow.screen : null);
                     }
                 }
 
@@ -356,8 +364,7 @@ BarFaceBase {
                         let steps = Math.trunc(root.wheelAccumulator / threshold);
                         root.wheelAccumulator = root.wheelAccumulator % threshold;
                         if (steps !== 0) {
-                            let newBri = Math.max(5, Math.min(100, root.sysBrightness + (steps * 5)));
-                            root.setBrightness(newBri);
+                            root.setBrightness(root.sysBrightness + (steps * 5));
                         }
                     }
                 }
@@ -440,7 +447,7 @@ BarFaceBase {
                     if (mouse.button === Qt.RightButton) {
                         root.setBrightness(root.sysBrightness > 50 ? 30 : 100);
                     } else {
-                        OsdController.show("brightness", root.sysBrightness);
+                        OsdController.show("brightness", root.sysBrightness, barWindow ? barWindow.screen : null);
                     }
                 }
             }

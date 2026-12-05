@@ -34,6 +34,7 @@ if status is-interactive
     alias gpl="git pull origin"
     alias ga="git add ."
     alias gs="git status"
+    alias gsh="git show"
     alias gc="git commit -m"
     alias gcb="git checkout -b"
     alias gch="git checkout"
@@ -44,9 +45,14 @@ if status is-interactive
     alias gi="ga && gcg && gp"
 
     alias gt="git tag -a"
+    alias gd="git difftool"
     alias gl="git log"
+    alias glo="git log --oneline"
+    alias glor="git log --oneline --reverse"
     alias gr="git restore"
     alias gm="git merge"
+    alias gmv="git mv"
+    alias grm="git rm"
     alias gpmas="git push origin master"
     alias lg="lazygit"
 

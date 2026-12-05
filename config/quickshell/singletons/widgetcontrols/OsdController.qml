@@ -31,6 +31,8 @@ Item {
     readonly property bool sysAirplane: !wifiRadioEnabled && !btRadioEnabled
 
     property int sysBrightness: 0
+    property var extBrightness: ({})
+    property int extBriRev: 0
 
     property real lastVolume: -1
     property bool lastMuted: false
@@ -116,7 +118,7 @@ Item {
         if (!controller.isInitialized) return;
         if (controller.lastBrightness !== controller.sysBrightness) {
             controller.lastBrightness = controller.sysBrightness;
-            controller.show("brightness");
+            controller.show("brightness", controller.sysBrightness, controller.findScreen("eDP-") || controller.screen);
         }
     }
 
@@ -177,6 +179,60 @@ Item {
         }
     }
 
+    function findScreen(nameOrPrefix) {
+        if (!nameOrPrefix || typeof Quickshell === "undefined" || !Quickshell.screens) return null;
+        for (let i = 0; i < Quickshell.screens.length; i++) {
+            let scr = Quickshell.screens[i];
+            if (scr && scr.name === nameOrPrefix) return scr;
+        }
+        for (let i = 0; i < Quickshell.screens.length; i++) {
+            let scr = Quickshell.screens[i];
+            if (scr && scr.name && scr.name.startsWith(nameOrPrefix)) return scr;
+        }
+        return null;
+    }
+
+    function isExternalMonitor(monName) {
+        return Boolean(monName) && !monName.startsWith("eDP-");
+    }
+
+    function getExternalBrightness(monName) {
+        void extBriRev;
+        if (!monName || !controller.extBrightness || controller.extBrightness[monName] === undefined) return 100;
+        return controller.extBrightness[monName];
+    }
+
+    function setExternalBrightness(monName, val, quiet) {
+        if (!monName) return;
+        let target = Math.max(10, Math.min(100, Math.round(val)));
+        let copy = Object.assign({}, controller.extBrightness);
+        copy[monName] = target;
+        controller.extBrightness = copy;
+        controller.extBriRev++;
+        if (!quiet) {
+            controller.show("brightness", target, controller.findScreen(monName));
+        }
+    }
+
+    function applyMonitorBrightness(monName, val, showOsd, minVal) {
+        let isExt = isExternalMonitor(monName);
+        let floorVal = (minVal !== undefined) ? minVal : (isExt ? 10 : 5);
+        let target = Math.max(floorVal, Math.min(100, Math.round(val)));
+        if (isExt) {
+            setExternalBrightness(monName, target, !showOsd);
+            Quickshell.execDetached([Quickshell.env("HOME") + "/.config/Scripts/monitor-brightness.sh", "set", String(target), monName, "--no-osd"]);
+        } else {
+            controller.lastBrightness = target;
+            controller.sysBrightness = target;
+            controller.briVal = target;
+            Quickshell.execDetached(["sh", "-c", "if command -v brightnessctl >/dev/null 2>&1; then brightnessctl s " + target + "%; elif command -v jalpari-core >/dev/null 2>&1; then jalpari-core brightness set " + target + "; fi"]);
+            if (showOsd) {
+                controller.show("brightness", target, controller.findScreen(monName || "eDP-") || controller.screen);
+            }
+        }
+        return target;
+    }
+
     function show(k, v, scr) {
         controller.kind = k || "volume";
         if (controller.kind === "brightness" && v !== undefined) {
@@ -204,6 +260,16 @@ Item {
 
         function display(kind: string): void {
             controller.show(kind);
+        }
+
+        function showBrightness(monitorName: string, val: int): void {
+            if (controller.isExternalMonitor(monitorName)) {
+                controller.setExternalBrightness(monitorName, val, false);
+            } else {
+                controller.lastBrightness = val;
+                controller.sysBrightness = val;
+                controller.show("brightness", val, controller.findScreen(monitorName || "eDP-"));
+            }
         }
     }
 

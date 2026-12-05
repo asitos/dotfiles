@@ -5,6 +5,67 @@
 -- hl.workspace_rule({ workspace = "2", layout = "scrolling" })
 -- hl.workspace_rule({ workspace = "3", layout = "dwindle" })
 
+local function apply_monitor_workspaces()
+	local laptop_mon, ext_mon = nil, nil
+	local ok, mons = pcall(hl.get_monitors)
+	if ok and type(mons) == "table" then
+		for _, m in ipairs(mons) do
+			if m.enabled and m.name then
+				if m.name:match("^eDP%-") then
+					laptop_mon = laptop_mon or m.name
+				elseif not m.is_mirror then
+					ext_mon = ext_mon or m.name
+				end
+			end
+		end
+	end
+
+	if laptop_mon and ext_mon then
+		for i = 1, 5 do
+			hl.workspace_rule({ workspace = tostring(i), monitor = laptop_mon, default = (i == 1) })
+		end
+		for i = 6, 10 do
+			hl.workspace_rule({ workspace = tostring(i), monitor = ext_mon, default = (i == 6) })
+		end
+	elseif laptop_mon or ext_mon then
+		local solo = laptop_mon or ext_mon
+		for i = 1, 10 do
+			hl.workspace_rule({ workspace = tostring(i), monitor = solo, default = (i == 1) })
+		end
+	end
+
+	local special_mon = ext_mon or laptop_mon
+	if special_mon then
+		for _, sp in ipairs({ "special:spotify", "special:scratch" }) do
+			hl.workspace_rule({
+				workspace = sp,
+				gaps_in = 10,
+				gaps_out = 30,
+				monitor = special_mon,
+			})
+		end
+	end
+end
+
+local reload_pending = false
+local function on_monitor_topology_change()
+	apply_monitor_workspaces()
+	if reload_pending then
+		return
+	end
+	reload_pending = true
+	-- Debounce burst hotplug/layout events before syncing Quickshell PanelWindow widths
+	hl.timer(function()
+		reload_pending = false
+		hl.exec_cmd("jalpari daemon reload")
+	end, { timeout = 600, type = "oneshot" })
+end
+
+apply_monitor_workspaces()
+hl.on("monitor.added", on_monitor_topology_change)
+hl.on("monitor.removed", on_monitor_topology_change)
+hl.on("monitor.layout_changed", on_monitor_topology_change)
+
 hl.window_rule({
 	name = "nmgui-floater",
 	match = { class = "^(nm-connection-editor)$" },
@@ -139,18 +200,6 @@ local suppressMaximizeRule = hl.window_rule({
 	name = "suppress-maximize-events",
 	match = { class = ".*" },
 	suppress_event = "maximize",
-})
-
-hl.workspace_rule({
-	workspace = "special:spotify",
-	gaps_in = 10,
-	gaps_out = 30,
-})
-
-hl.workspace_rule({
-	workspace = "special:scratch",
-	gaps_in = 10,
-	gaps_out = 30,
 })
 
 hl.window_rule({
