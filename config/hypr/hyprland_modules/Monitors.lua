@@ -49,9 +49,9 @@ end
 -- Known external Samsung monitor matched by EDID description (survives connector changes)
 hl.monitor({
 	output = SAMSUNG_DESC,
-	mode = "preferred",
+	mode = "1280x720@59.94",
 	position = "auto",
-	scale = "0.80",
+	scale = 1,
 })
 
 -- Clamshell mode: disable laptop panel on lid close only when an external monitor is active

@@ -22,12 +22,17 @@ default-timeout=3000
 ignore-timeout=0
 layer=overlay
 anchor=top-right
+actions=1
+on-button-left=invoke-default-action
+on-button-right=dismiss
 
 # Urgency Levels
 [urgency=high]
 border-color=#ffb4ab
 default-timeout=0
 
-# click actions
-on-button-left=invoke-default-action
-on-button-right=dismiss
+[actionable]
+on-button-middle=exec makoctl menu -n "$id" -- tofi --prompt-text="Action: "
+
+[app-name="KDE Connect" actionable]
+on-button-left=exec makoctl menu -n "$id" -- tofi --prompt-text="Action: "

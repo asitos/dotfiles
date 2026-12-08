@@ -64,6 +64,8 @@ Item {
             if (widget) {
                 widget.hideEmptyWorkspaces;
                 widget.activeIndex;
+                widget.workspaceCount;
+                widget.hyprWorkspaceIds;
                 widget.niriOccupiedMap;
                 widget.swayOccupiedMap;
                 widget.mangoOccupiedMap;

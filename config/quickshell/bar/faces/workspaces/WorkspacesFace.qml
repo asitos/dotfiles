@@ -117,6 +117,85 @@ Item {
         return (blockSize > 0 && n >= 1) ? n - 1 : 0;
     }
 
+    property int hyprSyncRev: 0
+
+    Connections {
+        target: (Compositor.name === "hyprland" && typeof Hyprland !== "undefined") ? Hyprland : null
+        function onRawEvent(event) {
+            if (!event) return;
+            if (event.name === "moveworkspace" || event.name === "moveworkspacev2") {
+                root.hyprSyncRev++;
+                Hyprland.refreshMonitors();
+                Hyprland.refreshWorkspaces();
+            }
+        }
+    }
+
+    function hyprMonitorName(ws) {
+        if (!ws) return "";
+        if (ws.monitor && ws.monitor.name) return ws.monitor.name;
+        if (ws.lastIpcObject && ws.lastIpcObject.monitor) return String(ws.lastIpcObject.monitor);
+        return "";
+    }
+
+    readonly property var hyprWorkspaceIds: {
+        if (Compositor.name !== "hyprland") return [];
+        let dummy = configRevision + hyprSyncRev;
+        const allWs = Hyprland.workspaces.values;
+        const allMons = Hyprland.monitors.values;
+        const onThisMon = {};
+        const onOtherMon = {};
+
+        for (let i = 0; i < allWs.length; i++) {
+            const w = allWs[i];
+            if (!w || !(w.id > 0)) continue;
+            const mName = hyprMonitorName(w);
+            if (perMonitorNumbering && myOutput) {
+                if (mName === myOutput) onThisMon[w.id] = true;
+                else if (mName !== "") onOtherMon[w.id] = true;
+            } else {
+                onThisMon[w.id] = true;
+            }
+        }
+
+        const seen = {};
+        const ids = [];
+        const addId = function(id) {
+            if (!(id > 0) || seen[id]) return;
+            seen[id] = true;
+            ids.push(id);
+        };
+
+        if (perMonitorNumbering && myOutput) {
+            const mon = allMons.find(m => m && m.name === myOutput);
+            if (mon && mon.activeWorkspace && mon.activeWorkspace.id > 0) {
+                onThisMon[mon.activeWorkspace.id] = true;
+                delete onOtherMon[mon.activeWorkspace.id];
+            }
+            for (let k = 0; k < blockSize; k++) {
+                const defId = hyprBase + k + 1;
+                if (!onOtherMon[defId]) addId(defId);
+            }
+            for (const k in onThisMon) addId(Number(k));
+            ids.sort((a, b) => a - b);
+            return ids;
+        }
+
+        for (let k = 0; k < baseWorkspaceCount; k++) addId(k + 1);
+        for (const k in onThisMon) addId(Number(k));
+        ids.sort((a, b) => a - b);
+        return ids;
+    }
+
+    function workspaceIdAt(index) {
+        if (Compositor.name === "hyprland") {
+            const ids = hyprWorkspaceIds;
+            if (index >= 0 && index < ids.length) return ids[index];
+            return hyprBase + index + 1;
+        }
+        return index + 1;
+    }
+
     readonly property int hyprActiveId: {
         if (Compositor.name !== "hyprland") return -1;
         const mon = Hyprland.monitors.values.find(m => m.name === myOutput);
@@ -125,6 +204,9 @@ Item {
     }
 
     property int workspaceCount: {
+        if (Compositor.name === "hyprland") {
+            return hyprWorkspaceIds.length;
+        }
         let base = baseWorkspaceCount;
         let act = activeIndex;
         let count = base;
@@ -208,8 +290,10 @@ Item {
         if (Compositor.name === "niri") return !!(niriExistingMap[index] && niriOccupiedMap[index]);
         if (Compositor.name === "sway") return !!swayOccupiedMap[index];
         if (Compositor.name === "mango") return !!(mangoOccupiedMap && MangoState.isOccupied(myOutput, index));
-        let ws = wsForId(hyprBase + index + 1);
-        return ws !== null && ws.toplevels && ws.toplevels.values && ws.toplevels.values.length > 0;
+        let ws = wsForId(workspaceIdAt(index));
+        if (!ws) return false;
+        if (ws.toplevels && ws.toplevels.values) return ws.toplevels.values.length > 0;
+        return Boolean(ws.lastIpcObject && Number(ws.lastIpcObject.windows) > 0);
     }
 
     function isShown(index) {
@@ -218,7 +302,7 @@ Item {
     }
 
     function focusWorkspace(index) {
-        let wsId = (Compositor.name !== "hyprland" ? 0 : hyprBase) + index + 1;
+        let wsId = workspaceIdAt(index);
         if (Compositor.name === "niri") {
             Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", wsId.toString()]);
         } else if (Compositor.name === "sway") {
@@ -240,8 +324,7 @@ Item {
             idx = mangoActiveIndex;
         } else {
             if (hyprActiveId < 0) return -1;
-            idx = hyprActiveId - 1 - hyprBase;
-            if (blockSize > 0 && idx >= blockSize) idx = -1;
+            idx = hyprWorkspaceIds.indexOf(hyprActiveId);
         }
         return idx >= 0 ? idx : -1;
     }

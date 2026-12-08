@@ -117,7 +117,6 @@ hl.window_rule({
 
 	size = { "(monitor_w*0.95)", "(monitor_h*0.95)" },
 	workspace = "special:scratch silent",
-	suppress_event = "activate activatefocus",
 	no_initial_focus = true,
 })
 

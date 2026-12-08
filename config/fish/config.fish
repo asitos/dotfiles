@@ -115,6 +115,28 @@ if status is-interactive
         function colcon --wraps=colcon --description "Run colcon in ros2-lyrical container"
             ros colcon $argv
         end
+        function xacro --wraps=xacro --description "Run xacro in ros2-lyrical container"
+            ros xacro $argv
+        end
+        alias view-urdf="ros-urdf view"
+        alias check-urdf="ros-urdf check"
+
+        # NVIDIA SDK Manager (Ubuntu 18.04 distrobox for Jetson Nano P3450)
+        function jetson-sdk --description "Enter jetson-sdk container or run command inside it"
+            if test (count $argv) -eq 0
+                distrobox enter jetson-sdk
+            else
+                distrobox enter jetson-sdk -- $argv
+            end
+        end
+        function sdkmanager --description "Run NVIDIA SDK Manager in jetson-sdk container"
+            if test (count $argv) -eq 0
+                distrobox enter jetson-sdk -- sdkmanager --archived-versions
+            else
+                distrobox enter jetson-sdk -- sdkmanager $argv
+            end
+        end
+        alias jetson-stop="distrobox stop jetson-sdk --yes"
     end
 
     set -gx fish_color_command b4befe

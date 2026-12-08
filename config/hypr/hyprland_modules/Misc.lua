@@ -15,6 +15,7 @@ hl.config({
     swallow_regex = "^(kitty)$",
     swallow_exception_regex = "^(one\\.alynx\\.showmethekey)$",
     middle_click_paste = true,
+    focus_on_activate = true,
     render_unfocused_fps = 15,
     disable_autoreload = false,
   },
