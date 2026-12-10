@@ -93,33 +93,34 @@ if status is-interactive
     alias aawaaz="bluetoothctl connect 41:42:84:84:84:84"
     alias rajma="bluetoothctl connect 10:E4:C2:5F:84:6E"
 
-    # ROS 2 Lyrical (Ubuntu 26.04 distrobox)
+    # ROS 2 Jazzy (native Arch /opt/ros/jazzy)
+    function jazzy --description "Enter native ROS 2 Jazzy bash shell or run command with Jazzy sourced"
+        set -lx QT_QPA_PLATFORM xcb
+        if test (count $argv) -eq 0
+            env ROS_JAZZY_ACTIVE=1 bash -i
+        else
+            bash -c 'source /opt/ros/jazzy/setup.bash; [ -f "$HOME/Projects/ros2/install/setup.bash" ] && source "$HOME/Projects/ros2/install/setup.bash"; [ -f install/setup.bash ] && source install/setup.bash; exec "$@"' _ $argv
+        end
+    end
+    function ros2 --wraps=ros2 --description "Run native ros2 (Jazzy)"
+        jazzy ros2 $argv
+    end
+    function rviz --description "Launch native rviz2 (Jazzy)"
+        jazzy rviz2 $argv
+    end
+    function rqt --description "Launch native rqt (Jazzy)"
+        jazzy rqt $argv
+    end
+    function colcon --wraps=colcon --description "Run colcon with ROS 2 Jazzy sourced"
+        jazzy colcon $argv
+    end
+    function xacro --wraps=xacro --description "Run xacro with ROS 2 Jazzy sourced"
+        jazzy xacro $argv
+    end
+    alias view-urdf="ros-urdf view"
+    alias check-urdf="ros-urdf check"
+
     if not set -q CONTAINER_ID
-        function ros --description "Enter ros2-lyrical container or run a ROS 2 command"
-            if test (count $argv) -eq 0
-                distrobox enter ros2-lyrical
-            else
-                distrobox enter ros2-lyrical -- bash -c 'export QT_QPA_PLATFORM=xcb; source /opt/ros/lyrical/setup.bash; [ -f "$HOME/Projects/ros2/install/setup.bash" ] && source "$HOME/Projects/ros2/install/setup.bash"; [ -f install/setup.bash ] && source install/setup.bash; exec "$@"' _ $argv
-            end
-        end
-        alias ros-stop="distrobox stop ros2-lyrical --yes"
-        function ros2 --wraps=ros2 --description "Run ros2 in ros2-lyrical container"
-            ros ros2 $argv
-        end
-        function rviz --description "Launch rviz2 in ros2-lyrical container"
-            ros rviz2 $argv
-        end
-        function rqt --description "Launch rqt in ros2-lyrical container"
-            ros rqt $argv
-        end
-        function colcon --wraps=colcon --description "Run colcon in ros2-lyrical container"
-            ros colcon $argv
-        end
-        function xacro --wraps=xacro --description "Run xacro in ros2-lyrical container"
-            ros xacro $argv
-        end
-        alias view-urdf="ros-urdf view"
-        alias check-urdf="ros-urdf check"
 
         # NVIDIA SDK Manager (Ubuntu 18.04 distrobox for Jetson Nano P3450)
         function jetson-sdk --description "Enter jetson-sdk container or run command inside it"
