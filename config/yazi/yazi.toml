@@ -54,6 +54,9 @@ feh = [
 imv = [
 	{ run = 'imv %s', orphan = true, desc = "imv", for = "unix" },
 ]
+zpdf = [
+	{ run = 'zathura %s', block = false, desc = "zathura", for = "unix" },
+]
 
 [open]
 prepend_rules = [
@@ -70,4 +73,5 @@ prepend_rules = [
 	{ url = "*.mp4", use = "play" },
 	{ url = "*.svg", use = "feh" },
 	{ url = "*.json", use = "edit" },
+	{ url = "*.pdf", use = "zpdf" },
 ]

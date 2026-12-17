@@ -383,6 +383,7 @@ binds {
     Super+Shift+C { spawn-sh "mkdir -p \"$HOME/Pictures/screenshots\" && grim -g \"$(slurp)\" \"$HOME/Pictures/screenshots/screenshot_$(date +%Y%m%d_%H%M%S).png\""; }
     Print { screenshot-window; }
     Alt+S repeat=false { spawn-sh "~/.config/Scripts/full_screenshot.sh"; }
+    Alt+Shift+S repeat=false { spawn-sh "~/.config/Scripts/full_screenshot.sh --all"; }
     Alt+R repeat=false { spawn-sh "~/.config/Scripts/screen_recorder.sh"; }
     Super+Shift+R repeat=false { spawn-sh "~/.config/Scripts/screen_recorder.sh"; }
     Super+Alt+R repeat=false { spawn-sh "~/.config/Scripts/screen_recorder.sh --toggle-audio"; }

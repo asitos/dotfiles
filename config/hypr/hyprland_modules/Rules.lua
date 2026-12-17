@@ -108,9 +108,9 @@ hl.window_rule({
 })
 
 hl.window_rule({
-	name = "beeper rule",
+	name = "zapfast rule",
 	match = {
-		class = "^([bB]eeper)$",
+		class = "^([zZ]apfast)$",
 	},
 	float = true,
 	center = true,

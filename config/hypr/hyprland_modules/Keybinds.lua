@@ -16,6 +16,7 @@ hl.bind("ALT + SHIFT + C", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/Script
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("zen-browser"))
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("obsidian"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("~/.config/Scripts/beeper-toggle.sh"))
+hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("zapfast"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("vesktop"))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("~/.config/Scripts/spotify-toggle.sh"))
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
@@ -135,7 +136,8 @@ hl.bind(
 
 hl.bind("ALT + C", hl.dsp.exec_cmd("hyprpicker -a"))
 
-hl.bind("ALT + S", hl.dsp.exec_cmd(" bash ~/.config/Scripts/full_screenshot.sh"), { locked = true, repeating = false })
+hl.bind("ALT + S", hl.dsp.exec_cmd("bash ~/.config/Scripts/full_screenshot.sh"), { locked = true, repeating = false })
+hl.bind("ALT + SHIFT + S", hl.dsp.exec_cmd("bash ~/.config/Scripts/full_screenshot.sh --all"), { locked = true, repeating = false })
 hl.bind("ALT + R", hl.dsp.exec_cmd("bash ~/.config/Scripts/screen_recorder.sh"), { locked = true, repeating = false })
 hl.bind(
 	"SUPER + SHIFT + R",
